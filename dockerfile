@@ -1,20 +1,11 @@
 FROM golang:1.22-alpine AS builder
 WORKDIR /app
-
-COPY go.mod ./
-RUN go mod download
-
 COPY main.go ./
-RUN CGO_ENABLED=0 GOOS=linux go build -o server .
+RUN CGO_ENABLED=0 GOOS=linux go build -o /server main.go
 
 FROM alpine:3.20
 WORKDIR /app
-
-COPY --from=builder /app/server /app/server
-COPY index.html /app/index.html
-
+COPY --from=builder /server /server
 ENV PORT=8080
 EXPOSE 8080
-
-CMD ["/app/server"]
-
+CMD ["/server"]
